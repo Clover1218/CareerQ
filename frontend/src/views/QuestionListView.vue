@@ -197,13 +197,13 @@ onActivated(async () => {
 
 <template>
   <div class="feed-page mx-auto w-full">
-    <ClinicLanding v-if="!topic" :viewer-role="user?.role ?? null" />
+    <ClinicLanding v-if="!topic" :questions="items" />
     <router-link v-if="topic" class="editorial-back" :to="clinicRoomsLocation">< 返回诊室列表</router-link>
     <header v-if="topic" class="editorial-heading clinic-room-heading" :data-room="topic.id">
       <div class="clinic-room-title">
         <span class="clinic-door-icon" aria-hidden="true"></span>
         <div>
-          <h1>{{ topic.name }}诊室</h1>
+          <h1 tabindex="-1">{{ topic.name }}诊室</h1>
           <p>{{ topic.hint }}</p>
         </div>
       </div>
