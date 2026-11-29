@@ -33,7 +33,7 @@ const accountTrigger = ref<HTMLButtonElement | null>(null);
 const logoutCancel = ref<HTMLButtonElement | null>(null);
 let topbarObserver: ResizeObserver | undefined;
 
-const isAdminPage = computed(() => ["admin-review", "admin-review-workspace"].includes(String(route.name)));
+const isAdminPage = computed(() => ["admin-review", "admin-review-workspace", "admin-reports"].includes(String(route.name)));
 
 const themeOverrides = computed<GlobalThemeOverrides>(() => isAdminPage.value ? adminTheme : {
   common: {
@@ -194,7 +194,14 @@ watch(() => route.fullPath, refresh);
         <n-notification-provider>
           <n-loading-bar-provider>
             <header v-if="!isAdminPage" ref="topbar" class="topbar" :inert="accountDialogOpen">
-              <router-link class="brand" to="/" aria-label="CareerQ 首页"><span class="brand-mark" aria-hidden="true"></span>CareerQ</router-link>
+              <span class="brand">
+                <span class="brand-mark" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <path d="M5 20V9a7 7 0 0 1 14 0v11M5 20h14M9 20V9a3 3 0 0 1 6 0v11" />
+                  </svg>
+                </span>
+                CareerQ
+              </span>
               <nav class="nav" aria-label="主导航">
                 <router-link to="/" :class="{ 'is-section-active': activeClinicNav }">职场门诊</router-link>
                 <router-link to="/hr-shares" :class="{ 'router-link-active': route.name === 'hr-share-detail' }">HR 分享</router-link>

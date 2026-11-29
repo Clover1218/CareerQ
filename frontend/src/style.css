@@ -107,7 +107,6 @@ a {
   font-size: 20px;
   line-height: 28px;
   color: var(--color-text-primary);
-  cursor: pointer;
   white-space: nowrap;
 }
 

@@ -252,6 +252,7 @@ onBeforeUnmount(() => {
                 type="button"
                 class="filter-time"
                 :class="{ 'is-active': activePeriod === 'all' }"
+                :aria-pressed="activePeriod === 'all'"
                 @click="setPeriod('all')"
               >
                 全部日期
@@ -260,6 +261,7 @@ onBeforeUnmount(() => {
                 type="button"
                 class="filter-time"
                 :class="{ 'is-active': activePeriod === 'day' }"
+                :aria-pressed="activePeriod === 'day'"
                 @click="setPeriod('day')"
               >
                 最近一天
@@ -268,6 +270,7 @@ onBeforeUnmount(() => {
                 type="button"
                 class="filter-time"
                 :class="{ 'is-active': activePeriod === 'week' }"
+                :aria-pressed="activePeriod === 'week'"
                 @click="setPeriod('week')"
               >
                 最近一周
@@ -276,6 +279,7 @@ onBeforeUnmount(() => {
                 type="button"
                 class="filter-time"
                 :class="{ 'is-active': activePeriod === 'month' }"
+                :aria-pressed="activePeriod === 'month'"
                 @click="setPeriod('month')"
               >
                 最近一月
@@ -328,6 +332,7 @@ onBeforeUnmount(() => {
             type="button"
             class="filter-sort-btn"
             :class="{ 'is-active': sort === 'recommend' }"
+            :aria-pressed="sort === 'recommend'"
             @click="setSort('recommend')"
           >
             个性推荐
@@ -336,6 +341,7 @@ onBeforeUnmount(() => {
             type="button"
             class="filter-sort-btn"
             :class="{ 'is-active': sort === 'latest' }"
+            :aria-pressed="sort === 'latest'"
             @click="setSort('latest')"
           >
             最新
@@ -344,6 +350,7 @@ onBeforeUnmount(() => {
             type="button"
             class="filter-sort-btn"
             :class="{ 'is-active': sort === 'hot' }"
+            :aria-pressed="sort === 'hot'"
             @click="setSort('hot')"
           >
             热门

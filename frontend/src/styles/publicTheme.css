@@ -45,14 +45,11 @@ html.careerq-public-theme {
   width: 31px;
   border-radius: 9px;
   background: var(--color-brand);
+  color: #fff;
 }
-.brand-mark::before {
-  content: "";
-  width: 13px;
-  height: 8px;
-  border: 2px solid #fff8ee;
-  border-bottom: 0;
-  border-radius: 14px 14px 0 0;
+.brand-mark svg {
+  width: 62%;
+  height: 62%;
 }
 
 .careerq-public-theme .nav { align-self: stretch; align-items: stretch; gap: clamp(10px, 2vw, 25px); }
@@ -70,7 +67,7 @@ html.careerq-public-theme {
 
 .careerq-public-theme :is(.card, .question-card, .hr-share-card, .hr-share-article) { border-radius: 16px; }
 .careerq-public-theme :is(.primary, .primary-btn, .topbar-ask) { border-radius: 8px; }
-.careerq-public-theme :is(.editorial-button, .editorial-back, .nav a, .brand, .question-title-link):focus-visible {
+.careerq-public-theme :is(.editorial-button, .editorial-back, .nav a, .question-title-link):focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 3px;
 }
@@ -180,7 +177,6 @@ a.clinic-room-label:focus-visible { outline: 2px solid var(--room-accent); outli
   .careerq-public-theme .editorial-shell { width: calc(100% - 28px); margin: 21px auto 36px; }
   .careerq-public-theme .brand { gap: 5px; font-size: 19px; }
   .brand-mark { width: 24px; height: 24px; border-radius: 6px; }
-  .brand-mark::before { width: 10px; height: 6px; }
   .editorial-heading { align-items: flex-start; margin-bottom: 15px; }
   .editorial-heading p { margin-top: 5px; font-size: 13px; }
   .editorial-heading .is-primary { min-height: 36px; padding: 6px 8px; font-size: 12px; }

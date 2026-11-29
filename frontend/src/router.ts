@@ -19,6 +19,7 @@ const PublicHrShareDetailView = () => import("./views/PublicHrShareDetailView.vu
 const PublicProfileView = () => import("./views/PublicProfileView.vue");
 const AdminReviewView = () => import("./views/AdminReviewView.vue");
 const AdminReviewWorkspaceView = () => import("./views/AdminReviewWorkspaceView.vue");
+const AdminReportsView = () => import("./views/AdminReportsView.vue");
 
 export const router = createRouter({
   history: createWebHistory("/careerq/"),
@@ -63,6 +64,12 @@ export const router = createRouter({
       path: "/admin/workspace",
       name: "admin-review-workspace",
       component: AdminReviewWorkspaceView,
+      meta: { requiresAuth: true, roles: ["operator", "admin"] },
+    },
+    {
+      path: "/admin/reports",
+      name: "admin-reports",
+      component: AdminReportsView,
       meta: { requiresAuth: true, roles: ["operator", "admin"] },
     },
     { path: "/:pathMatch(.*)*", redirect: "/" },
