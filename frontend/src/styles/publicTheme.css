@@ -1,19 +1,19 @@
 /* The student, HR and public site share this palette. Admin routes use the base theme. */
 html.careerq-public-theme {
-  --color-bg-main: #f8f5f0;
-  --color-bg-surface: #fffdf9;
-  --color-bg-feed: #faf7f2;
-  --color-bg-hover: #f3ece4;
-  --color-border-default: #e4ddd1;
-  --color-border-subtle: #ece5da;
-  --color-text-primary: #252421;
-  --color-text-regular: #504a41;
-  --color-text-muted: #656056;
-  --color-text-subtle: #74685c;
+  --color-bg-main: #f3f5f7;
+  --color-bg-surface: #ffffff;
+  --color-bg-feed: #f8fafc;
+  --color-bg-hover: #edf1f5;
+  --color-border-default: #dce3ea;
+  --color-border-subtle: #e7ecf1;
+  --color-text-primary: #242a33;
+  --color-text-regular: #414a57;
+  --color-text-muted: #586473;
+  --color-text-subtle: #637181;
   --color-brand: #803a35;
   --color-brand-dark: #642a27;
-  --color-brand-soft: #f2e4dd;
-  --color-brand-border: #e3c9c0;
+  --color-brand-soft: #f5e9e7;
+  --color-brand-border: #e5cecb;
   --color-success: #385c4d;
   --color-success-soft: #e6eee7;
   --color-warning: #765426;
@@ -115,20 +115,20 @@ html.careerq-public-theme {
 .ask-audience { margin: 0 0 16px; line-height: 1.6; }
 
 .careerq-public-theme [data-room="career"] {
-  --room-accent: var(--color-brand-dark);
-  --room-surface: var(--color-brand-soft);
+  --room-accent: #335b80;
+  --room-surface: #e1edf7;
 }
 .careerq-public-theme [data-room="resume"] {
-  --room-accent: #385c4d;
-  --room-surface: #e6eee7;
+  --room-accent: #316653;
+  --room-surface: #e1efe8;
 }
 .careerq-public-theme [data-room="interview"] {
-  --room-accent: #604d76;
-  --room-surface: #eee7f3;
+  --room-accent: #614c83;
+  --room-surface: #ebe5f5;
 }
 .careerq-public-theme [data-room="intern"] {
-  --room-accent: #765426;
-  --room-surface: #f6ebd8;
+  --room-accent: #795623;
+  --room-surface: #f6ead4;
 }
 
 .clinic-door-icon {

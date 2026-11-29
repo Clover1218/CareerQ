@@ -43,11 +43,11 @@ const themeOverrides = computed<GlobalThemeOverrides>(() => isAdminPage.value ? 
     primaryColorPressed: "#642a27",
     borderRadius: "8px",
     fontFamily: '"DM Sans", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif',
-    textColorBase: "#252421",
-    borderColor: "#e4ddd1",
-    bodyColor: "#f8f5f0",
-    cardColor: "#fffdf9",
-    modalColor: "#fffdf9",
+    textColorBase: "#242a33",
+    borderColor: "#dce3ea",
+    bodyColor: "#f3f5f7",
+    cardColor: "#ffffff",
+    modalColor: "#ffffff",
   },
 });
 
