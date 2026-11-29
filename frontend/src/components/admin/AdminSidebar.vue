@@ -39,52 +39,22 @@ function initial(name?: string | null): string {
           <span>主页</span>
         </button>
 
-        <div class="flex flex-col gap-1">
-          <div class="flex h-[38px] w-full cursor-default items-center gap-2 px-4 py-2 text-14 leading-[22px] text-ink">
-            <AdminIcon name="inbox" :size="20" />
-            <span>审核队列</span>
-          </div>
-          <div class="flex flex-col gap-1 px-10">
-            <button
-              class="flex h-[38px] w-full cursor-pointer items-center whitespace-nowrap rounded-card border-0 bg-canvas px-4 py-2 text-left text-14 leading-[22px] text-ink hover:bg-canvas"
-              type="button"
-            >
-              <span>问答审核</span>
-            </button>
-            <button
-              class="flex h-[38px] w-full cursor-default items-center whitespace-nowrap rounded-card border-0 bg-transparent px-4 py-2 text-left text-14 leading-[22px] text-ink hover:bg-transparent"
-              type="button"
-              disabled
-            >
-              <span>举报处理</span>
-            </button>
-          </div>
-        </div>
-
-        <button
-          class="flex h-[38px] w-full cursor-default items-center gap-2 rounded-card border-0 bg-transparent px-4 py-2 text-left text-14 leading-[22px] text-ink hover:bg-transparent"
-          type="button"
-          disabled
+        <router-link
+          :to="{ name: 'admin-review' }"
+          class="flex h-[38px] w-full items-center gap-2 rounded-card px-4 py-2 text-14 text-ink hover:bg-hover"
+          active-class="bg-canvas"
         >
-          <AdminIcon name="user" :size="20" />
-          <span>用户管理</span>
-        </button>
-        <button
-          class="flex h-[38px] w-full cursor-default items-center gap-2 rounded-card border-0 bg-transparent px-4 py-2 text-left text-14 leading-[22px] text-ink hover:bg-transparent"
-          type="button"
-          disabled
+          <AdminIcon name="inbox" :size="20" />
+          <span>问答审核</span>
+        </router-link>
+        <router-link
+          :to="{ name: 'admin-reports' }"
+          class="flex h-[38px] w-full items-center gap-2 rounded-card px-4 py-2 text-14 text-ink hover:bg-hover"
+          active-class="bg-canvas"
         >
           <AdminIcon name="message" :size="20" />
-          <span>内容管理</span>
-        </button>
-        <button
-          class="flex h-[38px] w-full cursor-default items-center gap-2 rounded-card border-0 bg-transparent px-4 py-2 text-left text-14 leading-[22px] text-ink hover:bg-transparent"
-          type="button"
-          disabled
-        >
-          <AdminIcon name="settings" :size="20" />
-          <span>基础设置</span>
-        </button>
+          <span>举报处理</span>
+        </router-link>
       </nav>
     </div>
 

@@ -480,6 +480,20 @@ export interface AdminReviewDetail {
   records: AdminRecordView[];
 }
 
+export type AdminReportStatus = "pending" | "dismissed" | "resolved";
+
+export interface AdminReport {
+  id: number;
+  targetType: "question" | "answer";
+  targetId: number;
+  reason: string;
+  detail?: string;
+  createdAt: string;
+  handledAt?: string;
+  targetTitle?: string;
+  targetExcerpt?: string;
+}
+
 export const api = {
   publicProfile(id: number, signal?: AbortSignal): Promise<PublicProfile> {
     return request(`/users/${id}/profile`, { signal });
@@ -675,13 +689,6 @@ export const api = {
     return request<Profile>("/me/avatar", { method: "POST", rawBody: form });
   },
 
-  listQuestions(tag?: string, cursor?: number | null, limit = 20): Promise<PageResult<QuestionFeedItem>> {    const params = new URLSearchParams();
-    if (tag) params.set("tag", tag);
-    if (cursor != null) params.set("cursor", String(cursor));
-    params.set("limit", String(limit));
-    return request<PageResult<QuestionFeedItem>>(`/questions?${params.toString()}`);
-  },
-
   feedQuestions(query: FeedQuery = {}, cursor?: string | null, limit = 20): Promise<FeedPage> {
     const params = new URLSearchParams();
     if (query.q) params.set("q", query.q);
@@ -730,10 +737,6 @@ export const api = {
 
   voteHrDiscussion(week: string, questionId: number): Promise<HrDiscussionBallot> {
     return request<HrDiscussionBallot>("/roundtable/vote", { method: "PUT", body: { week, questionId } });
-  },
-
-  getQuestionThread(id: number): Promise<Thread> {
-    return request<Thread>(`/questions/${id}/thread`);
   },
 
   createQuestion(payload: {
@@ -831,6 +834,14 @@ export const api = {
 
   adminReviewDetail(targetType: ReviewTargetType, targetId: number): Promise<AdminReviewDetail> {
     return request<AdminReviewDetail>(`/admin/moderation/${targetType}/${targetId}`);
+  },
+
+  adminReports(status: AdminReportStatus): Promise<AdminReport[]> {
+    return request(`/admin/reports?status=${status}`);
+  },
+
+  handleAdminReport(id: number, decision: "dismiss" | "remove", note: string): Promise<void> {
+    return request(`/admin/reports/${id}/handle`, { method: "POST", body: { decision, note } });
   },
 
   adminContextOlder(

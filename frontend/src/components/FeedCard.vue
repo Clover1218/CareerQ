@@ -62,10 +62,7 @@ const content = ref<QuestionContent | null>(null);
 const detail = ref<QuestionDetail | null>(null);
 const thread = ref<Thread | null>(null);
 const openThreadKeys = ref<string[]>([]);
-const selectedFollowups = reactive<Record<string, number>>({});
-const rootDraft = ref("");
 const threadDrafts = reactive<Record<string, string>>({});
-const focusedComposer = ref<string | null>(null);
 const menuOpen = ref<string | null>(null);
 const reportOpen = ref(false);
 const reportTarget = ref<{ targetType: "question" | "answer"; targetId: number }>({ targetType: "question", targetId: 0 });
@@ -129,7 +126,7 @@ const replyLabel = computed(() => {
   if (props.ownerMode) return "暂无回答";
   return user.value?.role === "hr" ? "我来回答" : "查看问题";
 });
-const questionAuthorId = computed(() => content.value?.question.author.id ?? null);
+const questionAuthorId = computed(() => author.value?.id ?? null);
 const canReportQuestion = computed(() => !user.value ||
   (questionAuthorId.value !== null && user.value.id !== questionAuthorId.value));
 
@@ -192,8 +189,8 @@ function reportError(e: unknown, fallback: string) {
   message.error(text);
 }
 
-async function ensureContent(showError = true) {
-  if (content.value) return;
+async function ensureContent(showError = true, refresh = false) {
+  if (content.value && !refresh) return;
   if (contentRequest) return contentRequest;
   const viewerId = user.value?.id;
   const version = interactionVersion;
@@ -226,29 +223,17 @@ async function loadThread() {
   if (loadingThread.value) return;
   loadingThread.value = true;
   error.value = "";
-  const viewerId = user.value?.id;
-  const version = interactionVersion;
   try {
-    if (props.ownerMode) {
-      await ensureContent();
-      if (!detail.value) return;
-      const data = detail.value;
-      const items = detailThreadItems(data);
-      thread.value = {
-        items,
-        viewer: data.viewer,
-        answerCount: data.question.answerCount,
-        followupCount: data.question.followupCount,
-        replyCount: data.question.answerCount + data.question.followupCount,
-      };
-      return;
-    }
-    const countsVersion = ++replyCountsRequestVersion;
-    const data = await api.getQuestionThread(props.item.id);
-    if (viewerId !== user.value?.id) return;
-    thread.value = data;
-    applyViewer(data.viewer, version);
-    applyReplyCounts(data, countsVersion);
+    await ensureContent(true, true);
+    if (!detail.value) return;
+    const data = detail.value;
+    thread.value = {
+      items: detailThreadItems(data),
+      viewer: data.viewer,
+      answerCount: data.question.answerCount,
+      followupCount: data.question.followupCount,
+      replyCount: data.question.answerCount + data.question.followupCount,
+    };
   } catch (e) {
     reportError(e, "加载回答失败");
   } finally {
@@ -297,13 +282,9 @@ async function toggleExpand() {
 async function toggleThread() {
   if (threadOpen.value) {
     threadOpen.value = false;
-    focusedComposer.value = null;
     return;
   }
   threadOpen.value = true;
-  if (!props.ownerMode) {
-    void ensureContent();
-  }
   if (!thread.value) {
     await loadThread();
   }
@@ -413,7 +394,7 @@ async function dislikeQuestion() {
 
 function toggleMenu(key: string) {
   menuOpen.value = menuOpen.value === key ? null : key;
-  if (menuOpen.value === "question" && user.value) void ensureContent();
+  if (menuOpen.value === "question" && user.value && !author.value) void ensureContent();
 }
 
 function isThreadOpen(key: string): boolean {
@@ -429,98 +410,27 @@ function openThread(key: string) {
   if (!isThreadOpen(key)) openThreadKeys.value = [...openThreadKeys.value, key];
 }
 
-function replyableFollowups(conversation: Conversation): ThreadItem[] {
-  return conversation.messages.filter((item) => item.kind === "followup" && item.status === "published");
-}
-
-function replyTargetId(conversation: Conversation): number | null {
-  const followups = replyableFollowups(conversation);
-  const selected = selectedFollowups[conversation.key];
-  if (selected !== undefined) return followups.some((item) => item.id === selected) ? selected : null;
-  return followups.at(-1)?.id ?? null;
-}
-
-function selectReply(conversation: Conversation, followupId: number) {
-  if (!replyableFollowups(conversation).some((item) => item.id === followupId)) return;
-  if (replyTargetId(conversation) !== followupId && (threadDrafts[conversation.key] ?? "").trim()) {
-    message.warning("请先发送或清空当前草稿，再切换要回复的追问。");
-    return;
-  }
-  selectedFollowups[conversation.key] = followupId;
-  openThread(conversation.key);
-}
-
-function changeReplyTarget(conversation: Conversation, event: Event) {
-  const select = event.target as HTMLSelectElement;
-  selectReply(conversation, Number(select.value));
-  select.value = String(replyTargetId(conversation) ?? "");
-}
-
-function focusConversation(conversation: Conversation) {
-  const id = replyTargetId(conversation);
-  if (user.value?.role === "hr" && id != null) selectedFollowups[conversation.key] = id;
-  onComposerFocus(`thread-${conversation.key}`);
-}
-
 function canWriteConversation(conversation: Conversation): boolean {
-  if (!user.value) return false;
-  if (user.value.role === "student") {
-    return user.value.id === questionAuthorId.value && conversation.rootAnswer?.status === "published";
-  }
-  return user.value.role === "hr" && user.value.id === conversation.hrId && replyableFollowups(conversation).length > 0;
-}
-
-function conversationPlaceholder(): string {
-  return user.value?.role === "hr" ? "回复选中的学生追问…" : "针对这条回答继续追问…";
-}
-
-function showSubmission(status: string): boolean {
-  if (status === "published") { message.success("回答已发布"); return true; }
-  if (status === "rejected") { message.error("回答未通过审核，请修改后重新提交。"); return false; }
-  message.info("回答已提交，正在等待审核。");
-  return true;
-}
-
-async function submitRootAnswer() {
-  const body = rootDraft.value.trim();
-  if (!body || submitting.value) return;
-  if (!requireLogin()) return;
-  submitting.value = true;
-  error.value = "";
-  try {
-    const answer = await api.answer(props.item.id, body);
-    if (showSubmission(answer.status)) rootDraft.value = "";
-    await loadThread();
-  } catch (e) {
-    reportError(e, "提交失败");
-  } finally {
-    submitting.value = false;
-  }
+  return user.value?.role === "student" && user.value.id === questionAuthorId.value
+    && conversation.rootAnswer.status === "published";
 }
 
 async function submitThread(conversation: Conversation) {
+  if (!canWriteConversation(conversation)) return;
   const body = (threadDrafts[conversation.key] ?? "").trim();
   if (!body || submitting.value) return;
   if (!requireLogin()) return;
   submitting.value = true;
   error.value = "";
   try {
-    if (user.value?.role === "hr") {
-      const followupId = replyTargetId(conversation);
-      if (followupId == null) { message.warning("原追问当前不可回复，请清空草稿后重新选择追问。"); return; }
-      const answer = await api.answerFollowup(props.item.id, followupId, body);
-      if (!showSubmission(answer.status)) { await loadThread(); return; }
-    } else {
-      if (conversation.hrId == null || conversation.rootAnswer?.status !== "published") return;
-      const followup = await api.followup(props.item.id, body, conversation.hrId, conversation.rootAnswer.id);
-      if (followup.status === "rejected") {
-        message.error("追问未通过审核，请修改内容后重新提交。");
-        openThread(conversation.key);
-        await loadThread();
-        return;
-      }
-      if (followup.status !== "published") message.info("追问已提交，正在等待审核；通过后才会公开。");
+    const followup = await api.followup(props.item.id, body, conversation.hrId, conversation.rootAnswer.id);
+    if (followup.status === "rejected") {
+      message.error("追问未通过审核，请修改内容后重新提交。");
+      openThread(conversation.key);
+      await loadThread();
+      return;
     }
+    if (followup.status !== "published") message.info("追问已提交，正在等待审核；通过后才会公开。");
     threadDrafts[conversation.key] = "";
     openThread(conversation.key);
     await loadThread();
@@ -533,28 +443,6 @@ async function submitThread(conversation: Conversation) {
 
 function closeMenu() {
   menuOpen.value = null;
-}
-
-let blurTimer: ReturnType<typeof setTimeout> | undefined;
-
-function onComposerFocus(which: string) {
-  if (blurTimer) {
-    clearTimeout(blurTimer);
-    blurTimer = undefined;
-  }
-  focusedComposer.value = which;
-}
-
-function onComposerBlur() {
-  if (blurTimer) clearTimeout(blurTimer);
-  // 立即隐藏会让下方内容上移，导致点击按钮时 mouseup 落在别的元素上
-  blurTimer = setTimeout(() => {
-    blurTimer = undefined;
-    const active = document.activeElement;
-    if (!(active instanceof HTMLTextAreaElement && active.classList.contains("composer-input"))) {
-      focusedComposer.value = null;
-    }
-  }, 150);
 }
 
 onMounted(() => {
@@ -583,7 +471,6 @@ onBeforeUnmount(() => {
   excerptObserver?.disconnect();
   authorObserver?.disconnect();
   if (excerptMeasureFrame !== undefined) cancelAnimationFrame(excerptMeasureFrame);
-  if (blurTimer) clearTimeout(blurTimer);
 });
 </script>
 
@@ -700,28 +587,6 @@ onBeforeUnmount(() => {
 
     <!-- 回答区与问题共用一张卡片，通过分割线和浅色背景区分层级 -->
     <div v-if="ownerMode && threadOpen" class="drawer-panel answer-panel">
-      <!-- HR 主回答输入框 -->
-      <div v-if="user?.role === 'hr'" class="flex flex-col gap-1 p-4">
-        <textarea
-          v-model="rootDraft"
-          rows="1"
-          class="composer-input"
-          placeholder="以 HR 身份回答…"
-          @focus="onComposerFocus('root')"
-          @blur="onComposerBlur"
-        />
-        <div v-if="focusedComposer === 'root'" class="mt-2 flex justify-end">
-          <button
-            class="primary-btn"
-            :disabled="!rootDraft.trim() || submitting"
-            @mousedown.prevent
-            @click="submitRootAnswer"
-          >
-            {{ submitting ? "提交中…" : "发布回答" }}
-          </button>
-        </div>
-      </div>
-
       <!-- HR 列表 + 展开后的线程 -->
       <div class="flex flex-col px-4 pb-6 pt-6">
         <p v-if="loadingThread" class="m-0 text-14 text-muted">正在加载回答…</p>
@@ -782,14 +647,6 @@ onBeforeUnmount(() => {
                         <FeedIcon name="like" :filled="conversation.rootAnswer.liked" />
                         <span>{{ conversation.rootAnswer.likeCount }}</span>
                       </button>
-                      <div v-if="!ownerMode && conversation.rootAnswer.status === 'published' && user?.id !== conversation.rootAnswer.author.id" class="relative flex items-center">
-                        <button class="feed-action" aria-label="更多" @click.stop="toggleMenu(conversation.rootAnswer.key)">
-                          <FeedIcon name="dots" />
-                        </button>
-                        <div v-if="menuOpen === conversation.rootAnswer.key" class="more-menu" @click.stop>
-                          <button class="more-item" @click="report('answer', conversation.rootAnswer.id)">举报</button>
-                        </div>
-                      </div>
                     </div>
                   </div>
                 </article>
@@ -811,7 +668,6 @@ onBeforeUnmount(() => {
                       <span v-if="entry.kind === 'followup_answer'" class="reply-context">回复追问：{{ Array.from(conversation.messages.find((item) => item.kind === 'followup' && item.id === entry.followupId)?.body || '原追问已不可见').slice(0, 36).join('') }}</span>
                       <p class="thread-message">{{ entry.status === 'removed' ? '这条追问已撤销或下架。' : entry.body }}</p>
                       <span v-if="entry.status !== 'published' && entry.status !== 'removed'" class="text-14 text-muted">{{ STATUS_META[entry.status]?.text }}</span>
-                      <button v-if="entry.kind === 'followup' && entry.status === 'published' && user?.role === 'hr' && user.id === conversation.hrId" type="button" class="feed-action thread-reply-action" @click="selectReply(conversation, entry.id)">回复这条追问</button>
                       <div class="thread-meta">
                         <span class="text-14 leading-[22px] text-muted">{{ formatTime(entry.createdAt) }}</span>
                         <button
@@ -832,41 +688,23 @@ onBeforeUnmount(() => {
                             <FeedIcon name="like" :filled="entry.liked" />
                             <span>{{ entry.likeCount }}</span>
                           </button>
-                          <div v-if="!ownerMode && user?.id !== entry.author.id" class="relative flex items-center">
-                            <button class="feed-action" aria-label="更多" @click.stop="toggleMenu(entry.key)">
-                              <FeedIcon name="dots" />
-                            </button>
-                            <div v-if="menuOpen === entry.key" class="more-menu" @click.stop>
-                              <button class="more-item" @click="report('answer', entry.id)">举报</button>
-                            </div>
-                          </div>
                         </template>
                       </div>
                     </div>
                   </div>
 
-                  <!-- 线程输入框：题主追问；该 HR 回复最新一条追问 -->
+                  <!-- 题主可针对该回答追问 -->
                   <div v-if="canWriteConversation(conversation)" class="flex flex-col gap-1">
-                    <label v-if="user?.role === 'hr'" class="text-14 text-muted">
-                      回复对象
-                      <select :value="replyTargetId(conversation) ?? ''" class="composer-input" aria-label="选择要回复的学生追问" @change="changeReplyTarget(conversation, $event)">
-                        <option v-if="replyTargetId(conversation) == null" value="" disabled>原追问已不可回复，请重新选择</option>
-                        <option v-for="followup in replyableFollowups(conversation)" :key="followup.id" :value="followup.id">{{ Array.from(followup.body).slice(0, 36).join('') }}{{ Array.from(followup.body).length > 36 ? '…' : '' }}</option>
-                      </select>
-                    </label>
                     <textarea
                       v-model="threadDrafts[conversation.key]"
                       rows="1"
                       class="composer-input"
-                      :placeholder="conversationPlaceholder()"
-                      @focus="focusConversation(conversation)"
-                      @blur="onComposerBlur"
+                      placeholder="针对这条回答继续追问…"
                     />
-                    <div v-if="focusedComposer === `thread-${conversation.key}`" class="mt-2 flex justify-end">
+                    <div class="mt-2 flex justify-end">
                       <button
                         class="primary-btn"
                         :disabled="!(threadDrafts[conversation.key] ?? '').trim() || submitting"
-                        @mousedown.prevent
                         @click="submitThread(conversation)"
                       >
                         {{ submitting ? "提交中…" : "发送" }}
@@ -1319,17 +1157,10 @@ onBeforeUnmount(() => {
   margin-top: 5px;
 }
 
-.thread-meta .feed-action,
-.thread-reply-action {
+.thread-meta .feed-action {
   min-height: 28px;
   padding: 3px 6px;
   font-size: 12px;
-}
-
-.thread-reply-action {
-  margin-top: 4px;
-  padding-left: 0;
-  padding-right: 0;
 }
 
 @media (max-width: 640px) {

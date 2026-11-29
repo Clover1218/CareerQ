@@ -81,61 +81,23 @@ onBeforeUnmount(() => {
           <span class="whitespace-nowrap">主页</span>
         </button>
 
-        <div class="flex w-full flex-col gap-1 overflow-hidden">
-          <button
-            class="flex h-[38px] w-full cursor-pointer items-center gap-2 overflow-hidden rounded-card border-0 bg-transparent py-2 text-left text-14 font-normal leading-[22px] text-ink transition-[padding] duration-200 ease-out hover:bg-hover"
-            :class="expanded ? 'px-4' : 'px-2'"
-            type="button"
-            @click="emit('review')"
-          >
-            <AdminIcon name="inbox" :size="20" />
-            <span class="whitespace-nowrap">审核队列</span>
-          </button>
-          <div class="flex w-full flex-col gap-1 overflow-hidden px-10">
-            <button
-              class="flex h-[38px] w-full cursor-pointer items-center overflow-hidden whitespace-nowrap rounded-card border-0 bg-transparent px-4 py-2 text-left text-14 font-normal leading-[22px] text-ink hover:bg-hover"
-              type="button"
-              @click="emit('review')"
-            >
-              <span>问答审核</span>
-            </button>
-            <button
-              class="flex h-[38px] w-full cursor-default items-center overflow-hidden whitespace-nowrap rounded-card border-0 bg-transparent px-4 py-2 text-left text-14 font-normal leading-[22px] text-ink hover:bg-transparent"
-              type="button"
-              disabled
-            >
-              <span>举报处理</span>
-            </button>
-          </div>
-        </div>
-
         <button
-          class="flex h-[38px] w-full cursor-default items-center gap-2 overflow-hidden rounded-card border-0 bg-transparent py-2 text-left text-14 font-normal leading-[22px] text-ink transition-[padding] duration-200 ease-out hover:bg-transparent"
+          class="flex h-[38px] w-full cursor-pointer items-center gap-2 overflow-hidden rounded-card border-0 bg-transparent py-2 text-left text-14 text-ink hover:bg-hover"
           :class="expanded ? 'px-4' : 'px-2'"
           type="button"
-          disabled
+          @click="emit('review')"
         >
-          <AdminIcon name="user" :size="20" />
-          <span class="whitespace-nowrap">用户管理</span>
+          <AdminIcon name="inbox" :size="20" />
+          <span class="whitespace-nowrap">问答审核</span>
         </button>
-        <button
-          class="flex h-[38px] w-full cursor-default items-center gap-2 overflow-hidden rounded-card border-0 bg-transparent py-2 text-left text-14 font-normal leading-[22px] text-ink transition-[padding] duration-200 ease-out hover:bg-transparent"
+        <router-link
+          :to="{ name: 'admin-reports' }"
+          class="flex h-[38px] w-full items-center gap-2 overflow-hidden rounded-card py-2 text-14 text-ink hover:bg-hover"
           :class="expanded ? 'px-4' : 'px-2'"
-          type="button"
-          disabled
         >
           <AdminIcon name="message" :size="20" />
-          <span class="whitespace-nowrap">内容管理</span>
-        </button>
-        <button
-          class="flex h-[38px] w-full cursor-default items-center gap-2 overflow-hidden rounded-card border-0 bg-transparent py-2 text-left text-14 font-normal leading-[22px] text-ink transition-[padding] duration-200 ease-out hover:bg-transparent"
-          :class="expanded ? 'px-4' : 'px-2'"
-          type="button"
-          disabled
-        >
-          <AdminIcon name="settings" :size="20" />
-          <span class="whitespace-nowrap">基础设置</span>
-        </button>
+          <span class="whitespace-nowrap">举报处理</span>
+        </router-link>
       </nav>
     </div>
 
